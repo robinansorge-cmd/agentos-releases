@@ -100,7 +100,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
           <span id="main-label">Download AgentOS</span>
         </a>
-        <div class="meta" id="main-meta">Version 0.14.0</div>
+        <div class="meta" id="main-meta">Version 0.15.0</div>
         <div class="alt" id="alt" hidden></div>
       </div>
       <p class="notice" id="phone" hidden data-t="phone">AgentOS runs on a computer. Open this page on your Mac or PC to download it.</p>
@@ -135,13 +135,13 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 const REPO = 'robinansorge-cmd/agentos-releases';
 const BASE = `https://github.com/${REPO}/releases/latest/download/`;
 const FILES = {
-  'mac-arm': { name: 'AgentOS-0.14.0-mac-arm64.dmg', size: 297327143, match: /mac-arm64\.dmg$/ },
-  'mac-intel': { name: 'AgentOS-0.14.0-mac-x64.dmg', size: 309027779, match: /mac-x64\.dmg$/ },
-  win: { name: 'AgentOS-0.14.0-win-x64-setup.exe', size: 266660723, match: /win-x64-setup\.exe$/ },
-  appimage: { name: 'AgentOS-0.14.0-linux-x86_64.AppImage', size: 489300751, match: /linux-x86_64\.AppImage$/ },
-  deb: { name: 'AgentOS-0.14.0-linux-amd64.deb', size: 394134048, match: /linux-amd64\.deb$/ },
+  'mac-arm': { name: 'AgentOS-0.15.0-mac-arm64.dmg', size: 297351234, match: /mac-arm64\.dmg$/ },
+  'mac-intel': { name: 'AgentOS-0.15.0-mac-x64.dmg', size: 309020660, match: /mac-x64\.dmg$/ },
+  win: { name: 'AgentOS-0.15.0-win-x64-setup.exe', size: 266662424, match: /win-x64-setup\.exe$/ },
+  appimage: { name: 'AgentOS-0.15.0-linux-x86_64.AppImage', size: 489304872, match: /linux-x86_64\.AppImage$/ },
+  deb: { name: 'AgentOS-0.15.0-linux-amd64.deb', size: 394135280, match: /linux-amd64\.deb$/ },
 };
-let version = '0.14.0';
+let version = '0.15.0';
 
 const T = {
   en: {
