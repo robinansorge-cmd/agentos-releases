@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get AgentOS</title>
+<meta name="description" content="Download AgentOS for Mac, Windows and Linux: your Claude and ChatGPT agents side by side, on your own computer.">
+<link rel="icon" href="icon.png">
+<style>
+/* One download page: the right file for this computer first, every other below, three steps to start. */
+:root {
+  --bg: #f6f6f8; --card: #ffffff; --ink: #16171b; --ink-2: #4e525a; --muted: #868a93; --line: rgba(0, 0, 0, 0.09);
+  --accent: #6b52f5; --accent-ink: #ffffff; --accent-tint: rgba(107, 82, 245, 0.09); --warm: #ec6a35;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 32px rgba(0, 0, 0, 0.07);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1013; --card: #17181c; --ink: #f2f2f4; --ink-2: #b4b7be; --muted: #868a93; --line: rgba(255, 255, 255, 0.08);
+    --accent: #8b77ff; --accent-tint: rgba(139, 119, 255, 0.12); --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 32px rgba(0, 0, 0, 0.35); color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); }
+.lang button { border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+.hero { text-align: center; padding: 48px 0 8px; }
+.lamps { display: inline-flex; gap: 7px; margin-bottom: 18px; }
+.lamps i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.lamps i.on { background: var(--warm); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warm) 18%, transparent); }
+.lamps i.on.p { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-tint); }
+h1 { margin: 0; font-size: clamp(30px, 6vw, 42px); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.sub { margin: 12px auto 0; max-width: 34em; color: var(--ink-2); font-size: 17px; text-wrap: balance; }
+
+.get { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.btn-main { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 14px; background: var(--accent); color: var(--accent-ink);
+  font-size: 17px; font-weight: 650; text-decoration: none; box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.btn-main:hover { filter: brightness(1.06); }
+.btn-main:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+.btn-main svg { width: 20px; height: 20px; flex: none; }
+.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.alt { font-size: 14px; color: var(--ink-2); }
+.alt a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.alt a:hover { text-decoration: underline; }
+.notice { margin: 26px auto 0; max-width: 30em; text-align: center; color: var(--ink-2); font-size: 15px; }
+
+.card { margin-top: 34px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 22px 22px 8px; }
+.card h2 { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 16px 40px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-tint); color: var(--accent);
+  font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.steps b { font-weight: 650; }
+code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+
+.all { list-style: none; margin: 0; padding: 0; }
+.all li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.all li:first-child { border-top: 0; padding-top: 2px; }
+.all .os { font-weight: 650; }
+.all .what { grid-column: 1; color: var(--muted); font-size: 13px; }
+.all a { grid-row: 1 / span 2; grid-column: 2; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13.5px; background: var(--bg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.all a:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.all li.here { background: linear-gradient(90deg, var(--accent-tint), transparent 70%); margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 12px; }
+.new { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; font-size: 11px; font-weight: 700; color: var(--warm); background: color-mix(in srgb, var(--warm) 12%, transparent); vertical-align: 1px; }
+
+.need { display: grid; gap: 12px; }
+.need p { margin: 0; color: var(--ink-2); }
+.need a { color: var(--accent); font-weight: 600; }
+.foot { margin-top: 34px; text-align: center; color: var(--muted); font-size: 12.5px; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { .hero { padding-top: 32px; } .btn-main { width: 100%; justify-content: center; } }
+@media (prefers-reduced-motion: no-preference) { .btn-main { transition: filter .15s, transform .15s; } .btn-main:active { transform: scale(0.985); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img src="icon.png" alt=""><span>AgentOS</span></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="lamps" aria-hidden="true"><i class="on"></i><i></i><i class="on p"></i><i></i><i></i></div>
+      <h1 data-t="title">Your AI agents, side by side</h1>
+      <p class="sub" data-t="sub">Claude and ChatGPT agents, each in its own pane, working on your own computer.</p>
+
+      <div class="get" id="get">
+        <a class="btn-main" id="main-btn" href="#all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+          <span id="main-label">Download AgentOS</span>
+        </a>
+        <div class="meta" id="main-meta">Version 0.14.0</div>
+        <div class="alt" id="alt" hidden></div>
+      </div>
+      <p class="notice" id="phone" hidden data-t="phone">AgentOS runs on a computer. Open this page on your Mac or PC to download it.</p>
+    </section>
+
+    <section class="card" id="steps-card" aria-labelledby="steps-h">
+      <h2 id="steps-h" data-t="stepsH">Start in three steps</h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="card" id="all" aria-labelledby="all-h">
+      <h2 id="all-h" data-t="allH">Every download</h2>
+      <ul class="all" id="list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="need-h">
+      <h2 id="need-h" data-t="needH">What you need</h2>
+      <div class="need">
+        <p data-t="needKey" data-html>A <b>Claude key</b> from Anthropic: get one at <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. It is paid per use and stays on your computer.</p>
+        <p data-t="needGpt" data-html>For ChatGPT agents (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, signed in with your ChatGPT account.</p>
+        <p data-t="needWarn" data-html><b>Why does my computer warn me?</b> AgentOS is not signed by Apple or Microsoft yet. The warning comes once; after that AgentOS opens like any app.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">© 2026 Ansorge Ventures LDA · ONE</footer>
+</div>
+
+<script>
+// What this page knows: the current files (updated from the newest release when GitHub answers), the words in two
+// languages, and how to tell which computer is looking.
+const REPO = 'robinansorge-cmd/agentos-releases';
+const BASE = `https://github.com/${REPO}/releases/latest/download/`;
+const FILES = {
+  'mac-arm': { name: 'AgentOS-0.14.0-mac-arm64.dmg', size: 297327143, match: /mac-arm64\.dmg$/ },
+  'mac-intel': { name: 'AgentOS-0.14.0-mac-x64.dmg', size: 309027779, match: /mac-x64\.dmg$/ },
+  win: { name: 'AgentOS-0.14.0-win-x64-setup.exe', size: 266660723, match: /win-x64-setup\.exe$/ },
+  appimage: { name: 'AgentOS-0.14.0-linux-x86_64.AppImage', size: 489300751, match: /linux-x86_64\.AppImage$/ },
+  deb: { name: 'AgentOS-0.14.0-linux-amd64.deb', size: 394134048, match: /linux-amd64\.deb$/ },
+};
+let version = '0.14.0';
+
+const T = {
+  en: {
+    title: 'Your AI agents, side by side', sub: 'Claude and ChatGPT agents, each in its own pane, working on your own computer.',
+    phone: 'AgentOS runs on a computer. Open this page on your Mac or PC to download it.',
+    stepsH: 'Start in three steps', allH: 'Every download', needH: 'What you need',
+    needKey: 'A <b>Claude key</b> from Anthropic: get one at <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. It is paid per use and stays on your computer.',
+    needGpt: 'For ChatGPT agents (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, signed in with your ChatGPT account.',
+    needWarn: '<b>Why does my computer warn me?</b> AgentOS is not signed by Apple or Microsoft yet. The warning comes once; after that AgentOS opens like any app.',
+    dl: { 'mac-arm': 'Download for Mac', 'mac-intel': 'Download for Mac (Intel)', win: 'Download for Windows', appimage: 'Download for Linux', deb: 'Download for Linux', none: 'Choose your download' },
+    os: { 'mac-arm': 'Mac with Apple chip', 'mac-intel': 'Mac with Intel chip', win: 'Windows 10 and 11', appimage: 'Linux (AppImage)', deb: 'Ubuntu, Debian (.deb)' },
+    what: { 'mac-arm': 'M1, M2, M3, M4 and newer · macOS 13 or newer', 'mac-intel': 'Macs from before 2021 · macOS 13 or newer', win: '64-bit', appimage: 'Most distributions · 64-bit', deb: '64-bit' },
+    altIntel: 'Intel Mac? <a href="#" data-pick="mac-intel">Download for Intel</a> · Not sure? Apple menu → About This Mac → Chip.',
+    altArm: 'Mac with Apple chip? <a href="#" data-pick="mac-arm">Download for Apple chip</a>',
+    altLinux: 'Ubuntu or Debian? <a href="#" data-pick="deb">Download the .deb</a>',
+    newTag: 'new', version: (v, mb) => `Version ${v} · ${mb} MB`,
+    steps: {
+      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac warns once: click Done, then open System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
+      win: ['<b>Open the downloaded setup file.</b> It installs AgentOS for you, no admin needed.', 'Windows warns once (“Windows protected your PC”): click <b>More info</b>, then <b>Run anyway</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
+      linux: ['<b>AppImage:</b> right-click the file → Properties → allow it to run as a program (or <code>chmod +x AgentOS-*.AppImage</code>), then double-click it.', '<b>.deb:</b> double-click it, or run <code>sudo apt install ./AgentOS-*.deb</code>.', '<b>Paste your Claude key</b> and start your first agent.'],
+    },
+  },
+  de: {
+    title: 'Deine KI-Agenten, nebeneinander', sub: 'Claude- und ChatGPT-Agenten, jeder in seinem eigenen Fenster, auf deinem eigenen Computer.',
+    phone: 'AgentOS läuft auf einem Computer. Öffne diese Seite auf deinem Mac oder PC, um es herunterzuladen.',
+    stepsH: 'In drei Schritten starten', allH: 'Alle Downloads', needH: 'Was du brauchst',
+    needKey: 'Einen <b>Claude-Schlüssel</b> von Anthropic: du bekommst ihn auf <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. Du zahlst nach Nutzung, und er bleibt auf deinem Computer.',
+    needGpt: 'Für ChatGPT-Agenten (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, angemeldet mit deinem ChatGPT-Konto.',
+    needWarn: '<b>Warum warnt mein Computer?</b> AgentOS ist noch nicht von Apple oder Microsoft signiert. Die Warnung kommt einmal, danach öffnet sich AgentOS wie jede App.',
+    dl: { 'mac-arm': 'Für Mac herunterladen', 'mac-intel': 'Für Mac (Intel) herunterladen', win: 'Für Windows herunterladen', appimage: 'Für Linux herunterladen', deb: 'Für Linux herunterladen', none: 'Wähle deinen Download' },
+    os: { 'mac-arm': 'Mac mit Apple-Chip', 'mac-intel': 'Mac mit Intel-Chip', win: 'Windows 10 und 11', appimage: 'Linux (AppImage)', deb: 'Ubuntu, Debian (.deb)' },
+    what: { 'mac-arm': 'M1, M2, M3, M4 und neuer · macOS 13 oder neuer', 'mac-intel': 'Macs von vor 2021 · macOS 13 oder neuer', win: '64-Bit', appimage: 'Die meisten Distributionen · 64-Bit', deb: '64-Bit' },
+    altIntel: 'Intel-Mac? <a href="#" data-pick="mac-intel">Für Intel herunterladen</a> · Unsicher? Apple-Menü → Über diesen Mac → Chip.',
+    altArm: 'Mac mit Apple-Chip? <a href="#" data-pick="mac-arm">Für Apple-Chip herunterladen</a>',
+    altLinux: 'Ubuntu oder Debian? <a href="#" data-pick="deb">Die .deb herunterladen</a>',
+    newTag: 'neu', version: (v, mb) => `Version ${v} · ${mb} MB`,
+    steps: {
+      mac: ['<b>Öffne die heruntergeladene Datei</b> und zieh AgentOS in „Programme“.', '<b>Öffne AgentOS.</b> Dein Mac warnt einmal: klick auf „Fertig“, öffne dann Systemeinstellungen → Datenschutz &amp; Sicherheit und klick auf <b>Trotzdem öffnen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
+      win: ['<b>Öffne die heruntergeladene Setup-Datei.</b> Sie installiert AgentOS für dich, ohne Admin-Rechte.', 'Windows warnt einmal („Der Computer wurde durch Windows geschützt“): klick auf <b>Weitere Informationen</b>, dann auf <b>Trotzdem ausführen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
+      linux: ['<b>AppImage:</b> Rechtsklick auf die Datei → Eigenschaften → als Programm ausführen erlauben (oder <code>chmod +x AgentOS-*.AppImage</code>), dann doppelklicken.', '<b>.deb:</b> doppelklicken, oder <code>sudo apt install ./AgentOS-*.deb</code> ausführen.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
+    },
+  },
+};
+
+const ORDER = ['mac-arm', 'mac-intel', 'win', 'appimage', 'deb'];
+const NEW = new Set(['win', 'appimage', 'deb']);
+const mb = (b) => Math.round(b / 1e6); // (as Finder and Explorer count megabytes)
+let lang = (navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
+try { const saved = localStorage.getItem('agentos-lang'); if (saved === 'de' || saved === 'en') lang = saved; } catch { /* private window */ }
+let here = 'none';
+let pick = null;
+
+async function detect() {
+  const ua = navigator.userAgent || '';
+  const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  if (/iPhone|iPad|Android/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1)) return 'phone';
+  if (/Win/i.test(plat) || /Windows/i.test(ua)) return 'win';
+  if (/Mac/i.test(plat) || /Macintosh/i.test(ua)) {
+    try {
+      const h = await navigator.userAgentData?.getHighEntropyValues?.(['architecture']);
+      if (h?.architecture === 'arm') return 'mac-arm';
+      if (h?.architecture === 'x86') return 'mac-intel';
+    } catch { /* not this browser */ }
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+      if (/Intel|AMD|Radeon/i.test(r)) return 'mac-intel';
+    } catch { /* no WebGL */ }
+    return 'mac-arm';
+  }
+  if (/Linux|X11/i.test(plat) || /Linux/i.test(ua)) return 'appimage';
+  return 'none';
+}
+
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-t]')) {
+    const v = t[el.dataset.t];
+    if (typeof v !== 'string') continue;
+    if (el.hasAttribute('data-html')) el.innerHTML = v; else el.textContent = v;
+  }
+  for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  const key = pick || here;
+  const phone = here === 'phone';
+  document.getElementById('get').hidden = phone;
+  document.getElementById('phone').hidden = !phone;
+  const main = document.getElementById('main-btn');
+  const f = FILES[key];
+  if (f) {
+    main.href = BASE + f.name;
+    main.setAttribute('download', '');
+    document.getElementById('main-label').textContent = t.dl[key];
+    document.getElementById('main-meta').textContent = t.version(version, mb(f.size));
+  } else {
+    main.href = '#all';
+    main.removeAttribute('download');
+    document.getElementById('main-label').textContent = t.dl.none;
+    document.getElementById('main-meta').textContent = `Version ${version}`;
+  }
+  const alt = document.getElementById('alt');
+  const altHtml = key === 'mac-arm' ? t.altIntel : key === 'mac-intel' ? t.altArm : key === 'appimage' ? t.altLinux : '';
+  alt.hidden = !altHtml;
+  alt.innerHTML = altHtml;
+  // the steps for this computer (Mac, Windows or Linux); every step of every system on a phone or an unknown one
+  const fam = key.startsWith('mac') ? 'mac' : key === 'win' ? 'win' : key === 'appimage' || key === 'deb' ? 'linux' : 'mac';
+  document.getElementById('steps').innerHTML = t.steps[fam].map((s) => `<li>${s}</li>`).join('');
+  document.getElementById('list').innerHTML = ORDER.map((k) => `
+    <li class="${k === key ? 'here' : ''}">
+      <span class="os">${t.os[k]}${NEW.has(k) ? `<span class="new">${t.newTag}</span>` : ''}</span>
+      <span class="what">${t.what[k]}</span>
+      <a href="${BASE + FILES[k].name}" download data-file="${k}">${FILES[k].name.split('.').pop() === 'exe' ? '.exe' : '.' + FILES[k].name.split('.').pop()} · ${mb(FILES[k].size)} MB</a>
+    </li>`).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-pick]');
+  if (a) { e.preventDefault(); pick = a.dataset.pick; render(); return; }
+  const l = e.target.closest('.lang button');
+  if (l) { lang = l.dataset.lang; try { localStorage.setItem('agentos-lang', lang); } catch { /* fine */ } render(); }
+});
+
+// the newest release names its own files: when GitHub answers, the page follows it (else the files above stay)
+async function latest() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const rel = await r.json();
+    for (const a of rel.assets || []) for (const f of Object.values(FILES)) if (f.match.test(a.name)) { f.name = a.name; f.size = a.size; }
+    if (rel.tag_name) version = String(rel.tag_name).replace(/^v/, '');
+    render();
+  } catch { /* offline, or GitHub's limit: the files above */ }
+}
+
+render();
+detect().then((k) => { here = k; render(); });
+latest();
+</script>
+</body>
+</html>
