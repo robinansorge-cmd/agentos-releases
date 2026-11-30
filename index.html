@@ -157,6 +157,7 @@ const T = {
     altIntel: 'Intel Mac? <a href="#" data-pick="mac-intel">Download for Intel</a> · Not sure? Apple menu → About This Mac: “Chip Apple M…” is an Apple chip, “Processor … Intel” is Intel.',
     altArm: 'Mac with Apple chip? <a href="#" data-pick="mac-arm">Download for Apple chip</a>',
     altLinux: 'Ubuntu or Debian? <a href="#" data-pick="deb">Download the .deb</a>',
+    altDeb: 'Another distribution? <a href="#" data-pick="appimage">Download the AppImage</a>',
     newTag: 'new', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
       mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac warns once: click Done, then open System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
@@ -177,6 +178,7 @@ const T = {
     altIntel: 'Intel-Mac? <a href="#" data-pick="mac-intel">Für Intel herunterladen</a> · Unsicher? Apple-Menü → Über diesen Mac: „Chip Apple M…“ ist ein Apple-Chip, „Prozessor … Intel“ ist Intel.',
     altArm: 'Mac mit Apple-Chip? <a href="#" data-pick="mac-arm">Für Apple-Chip herunterladen</a>',
     altLinux: 'Ubuntu oder Debian? <a href="#" data-pick="deb">Die .deb herunterladen</a>',
+    altDeb: 'Andere Distribution? <a href="#" data-pick="appimage">Das AppImage herunterladen</a>',
     newTag: 'neu', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
       mac: ['<b>Öffne die heruntergeladene Datei</b> und zieh AgentOS in „Programme“.', '<b>Öffne AgentOS.</b> Dein Mac warnt einmal: klick auf „Fertig“, öffne dann Systemeinstellungen → Datenschutz &amp; Sicherheit und klick auf <b>Trotzdem öffnen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
@@ -213,6 +215,8 @@ async function detect() {
     } catch { /* no WebGL */ }
     return 'mac-arm';
   }
+  // Ubuntu and Debian (their Firefox says so): the .deb starts there without extra steps; elsewhere the AppImage
+  if (/Ubuntu|Debian/i.test(ua)) return 'deb';
   if (/Linux|X11/i.test(plat) || /Linux/i.test(ua)) return 'appimage';
   return 'none';
 }
@@ -244,7 +248,7 @@ function render() {
     document.getElementById('main-meta').textContent = `Version ${version}`;
   }
   const alt = document.getElementById('alt');
-  const altHtml = key === 'mac-arm' ? t.altIntel : key === 'mac-intel' ? t.altArm : key === 'appimage' ? t.altLinux : '';
+  const altHtml = key === 'mac-arm' ? t.altIntel : key === 'mac-intel' ? t.altArm : key === 'appimage' ? t.altLinux : key === 'deb' ? t.altDeb : '';
   alt.hidden = !altHtml;
   alt.innerHTML = altHtml;
   // the steps for this computer (Mac, Windows or Linux); every step of every system on a phone or an unknown one
