@@ -121,7 +121,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
       <div class="need">
         <p data-t="needKey" data-html>A <b>Claude key</b> from Anthropic: get one at <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. It is paid per use and stays on your computer.</p>
         <p data-t="needGpt" data-html>For ChatGPT agents (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, signed in with your ChatGPT account.</p>
-        <p data-t="needWarn" data-html><b>Why does my computer warn me?</b> AgentOS is not signed by Apple or Microsoft yet. The warning comes once; after that AgentOS opens like any app.</p>
+        <p data-t="needWarn" data-html><b>Why does Windows warn me?</b> AgentOS for Windows is not signed by Microsoft yet. The warning comes once; after that AgentOS opens like any app. On a Mac, AgentOS is checked by Apple.</p>
       </div>
     </section>
   </main>
@@ -150,7 +150,7 @@ const T = {
     stepsH: 'Start in three steps', allH: 'Every download', needH: 'What you need',
     needKey: 'A <b>Claude key</b> from Anthropic: get one at <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. It is paid per use and stays on your computer.',
     needGpt: 'For ChatGPT agents (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, signed in with your ChatGPT account.',
-    needWarn: '<b>Why does my computer warn me?</b> AgentOS is not signed by Apple or Microsoft yet. The warning comes once; after that AgentOS opens like any app.',
+    needWarn: '<b>Why does Windows warn me?</b> AgentOS for Windows is not signed by Microsoft yet. The warning comes once; after that AgentOS opens like any app. On a Mac, AgentOS is checked by Apple.',
     dl: { 'mac-arm': 'Download for Mac', 'mac-intel': 'Download for Mac (Intel)', win: 'Download for Windows', appimage: 'Download for Linux', deb: 'Download for Linux', none: 'Choose your download' },
     os: { 'mac-arm': 'Mac with Apple chip', 'mac-intel': 'Mac with Intel chip', win: 'Windows 10 and 11', appimage: 'Linux (AppImage)', deb: 'Ubuntu, Debian (.deb)' },
     what: { 'mac-arm': 'M1, M2, M3, M4 and newer · macOS 13 or newer', 'mac-intel': 'Macs with an Intel processor · macOS 13 or newer', win: '64-bit', appimage: 'Intel or AMD, 64-bit · most distributions', deb: 'Intel or AMD, 64-bit · Ubuntu 22.04 and newer: take this one' },
@@ -160,7 +160,7 @@ const T = {
     altDeb: 'Another distribution? <a href="#" data-pick="appimage">Download the AppImage</a>',
     newTag: 'new', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
-      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac warns once: click Done, then open System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
+      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac asks once whether to open an app from the internet: click <b>Open</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
       win: ['<b>Open the downloaded setup file.</b> It installs AgentOS for you, no admin needed.', 'Windows warns once (“Windows protected your PC”): click <b>More info</b>, then <b>Run anyway</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
       linux: ['<b>.deb</b> (Ubuntu, Debian): double-click it, or run <code>sudo apt install ./AgentOS-*.deb</code>.', '<b>AppImage</b> (other distributions): right-click → Properties → allow it to run as a program (or <code>chmod +x AgentOS-*.AppImage</code>), then double-click. If it does not start, install <code>libfuse2</code>.', '<b>Paste your Claude key</b> and start your first agent.'],
     },
@@ -171,7 +171,7 @@ const T = {
     stepsH: 'In drei Schritten starten', allH: 'Alle Downloads', needH: 'Was du brauchst',
     needKey: 'Einen <b>Claude-Schlüssel</b> von Anthropic: du bekommst ihn auf <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. Du zahlst nach Nutzung, und er bleibt auf deinem Computer.',
     needGpt: 'Für ChatGPT-Agenten (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, angemeldet mit deinem ChatGPT-Konto.',
-    needWarn: '<b>Warum warnt mein Computer?</b> AgentOS ist noch nicht von Apple oder Microsoft signiert. Die Warnung kommt einmal, danach öffnet sich AgentOS wie jede App.',
+    needWarn: '<b>Warum warnt Windows?</b> AgentOS für Windows ist noch nicht von Microsoft signiert. Die Warnung kommt einmal, danach öffnet sich AgentOS wie jede App. Auf dem Mac ist AgentOS von Apple geprüft.',
     dl: { 'mac-arm': 'Für Mac herunterladen', 'mac-intel': 'Für Mac (Intel) herunterladen', win: 'Für Windows herunterladen', appimage: 'Für Linux herunterladen', deb: 'Für Linux herunterladen', none: 'Wähle deinen Download' },
     os: { 'mac-arm': 'Mac mit Apple-Chip', 'mac-intel': 'Mac mit Intel-Chip', win: 'Windows 10 und 11', appimage: 'Linux (AppImage)', deb: 'Ubuntu, Debian (.deb)' },
     what: { 'mac-arm': 'M1, M2, M3, M4 und neuer · macOS 13 oder neuer', 'mac-intel': 'Macs mit Intel-Prozessor · macOS 13 oder neuer', win: '64-Bit', appimage: 'Intel oder AMD, 64-Bit · die meisten Distributionen', deb: 'Intel oder AMD, 64-Bit · ab Ubuntu 22.04 diese nehmen' },
@@ -181,7 +181,7 @@ const T = {
     altDeb: 'Andere Distribution? <a href="#" data-pick="appimage">Das AppImage herunterladen</a>',
     newTag: 'neu', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
-      mac: ['<b>Öffne die heruntergeladene Datei</b> und zieh AgentOS in „Programme“.', '<b>Öffne AgentOS.</b> Dein Mac warnt einmal: klick auf „Fertig“, öffne dann Systemeinstellungen → Datenschutz &amp; Sicherheit und klick auf <b>Trotzdem öffnen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
+      mac: ['<b>Öffne die heruntergeladene Datei</b> und zieh AgentOS in „Programme“.', '<b>Öffne AgentOS.</b> Dein Mac fragt einmal, ob du eine App aus dem Internet öffnen willst: klick auf <b>Öffnen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
       win: ['<b>Öffne die heruntergeladene Setup-Datei.</b> Sie installiert AgentOS für dich, ohne Admin-Rechte.', 'Windows warnt einmal („Der Computer wurde durch Windows geschützt“): klick auf <b>Weitere Informationen</b>, dann auf <b>Trotzdem ausführen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
       linux: ['<b>.deb</b> (Ubuntu, Debian): doppelklicken, oder <code>sudo apt install ./AgentOS-*.deb</code> ausführen.', '<b>AppImage</b> (andere Distributionen): Rechtsklick → Eigenschaften → als Programm ausführen erlauben (oder <code>chmod +x AgentOS-*.AppImage</code>), dann doppelklicken. Startet sie nicht, installiere <code>libfuse2</code>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
     },
