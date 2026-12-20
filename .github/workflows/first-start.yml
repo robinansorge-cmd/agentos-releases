@@ -1,0 +1,125 @@
+# AgentOS, started on a real Windows PC and a real Linux PC the way a new person starts it: the installer from this
+# repo's release, installed, opened with an empty data folder (first-start/smoke.mjs). GitHub's own machines run it;
+# no computer of ours is needed. It lives in the public releases repo (robinansorge-cmd/agentos-releases) and runs
+# when a release is published, or by hand for any release (Actions → First start → Run workflow).
+# Added 20.12.2026 on Robin's word; first run on v0.16.56.
+name: First start
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release to test, e.g. v0.16.53 (empty = the latest)'
+        required: false
+        default: ''
+      expect_key_screen:
+        description: 'Require the public build’s first screen (paste your Claude key)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  EXPECT_KEY_SCREEN: ${{ inputs.expect_key_screen && '1' || '' }}
+
+jobs:
+  windows:
+    name: Windows 11 · the installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core@1.65.1
+      - name: Download the installer of that release
+        shell: bash
+        run: gh release download $TAG --repo "$GITHUB_REPOSITORY" --pattern '*win-x64-setup.exe' --dir dl
+      - name: The signature Windows sees on it
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature (Get-ChildItem dl\*setup.exe | Select-Object -First 1).FullName
+          "Status: $($sig.Status) · $($sig.StatusMessage)"
+          if ($sig.SignerCertificate) { "Signed by: $($sig.SignerCertificate.Subject)" } else { "Not signed: Windows shows 'Windows protected your PC' on a download" }
+      - name: Install silently (as the Microsoft Store does)
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dl\*setup.exe | Select-Object -First 1).FullName
+          Start-Process -FilePath $setup -ArgumentList '/S' -Wait
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\AgentOS\AgentOS.exe'
+          if (!(Test-Path $app)) { $app = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter AgentOS.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName }
+          if (!$app) { throw 'The installer ran, but AgentOS.exe is nowhere under Programs' }
+          "Installed: $app"
+          "SMOKE_APP=$app" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: First start
+        run: node first-start/smoke.mjs out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-start-windows
+          path: out
+
+  linux-deb:
+    name: Ubuntu 24.04 · the .deb
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core@1.65.1
+      - name: Download the .deb of that release
+        run: gh release download $TAG --repo "$GITHUB_REPOSITORY" --pattern '*amd64.deb' --dir dl
+      - name: Install it (apt, as a person would)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb ./dl/*.deb
+          APP=$(dpkg -L agentos | grep -E '^/opt/[^/]+/(agentos|AgentOS)$' | head -1)
+          test -n "$APP" || { echo "The package installed, but its program is not under /opt"; dpkg -L agentos | head -20; exit 1; }
+          echo "Installed: $APP"
+          echo "SMOKE_APP=$APP" >> "$GITHUB_ENV"
+      - name: First start
+        run: xvfb-run -a node first-start/smoke.mjs out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-start-linux-deb
+          path: out
+
+  linux-appimage:
+    name: Ubuntu 24.04 · the AppImage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core@1.65.1
+      - name: Download the AppImage of that release
+        run: gh release download $TAG --repo "$GITHUB_REPOSITORY" --pattern '*.AppImage' --dir dl
+      - name: Make it runnable (what the download page tells people on Ubuntu 24.04)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libfuse2t64
+          chmod +x dl/*.AppImage
+          # the program files sit inside the image: unpack once so the test can also start the claude program in it
+          (cd dl && ./*.AppImage --appimage-extract >/dev/null)
+          echo "SMOKE_APP=$PWD/dl/squashfs-root/agentos" >> "$GITHUB_ENV"
+          ls dl/squashfs-root | head -20
+      - name: The image itself starts (the way a double-click starts it)
+        run: |
+          timeout 25 xvfb-run -a ./dl/*.AppImage > appimage.log 2>&1 || true
+          head -30 appimage.log
+          if grep -qiE 'dlopen\(\): error loading libfuse|sandbox.*not configured correctly|FATAL' appimage.log; then echo "The AppImage did not start cleanly"; exit 1; fi
+      - name: First start
+        run: xvfb-run -a node first-start/smoke.mjs out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-start-linux-appimage
+          path: out

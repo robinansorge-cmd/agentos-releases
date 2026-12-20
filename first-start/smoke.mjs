@@ -1,0 +1,105 @@
+// AgentOS, started the way a new person starts it: installed from the download, an empty data folder, nothing set up.
+// Runs on a real Windows or Linux machine (GitHub's, through .github/workflows/first-start.yml) and on a Mac.
+// It answers four things: does the window come up, does the background service answer, does the first screen show,
+// and does the claude program inside start on this system. No model is called and nothing is signed in.
+//
+// Usage: SMOKE_APP=<the installed AgentOS program> node first-start/smoke.mjs <folder for the screenshot>
+//          EXPECT_KEY_SCREEN=1   also require the public build's first screen (paste your Claude key)
+import { _electron } from 'playwright-core';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const APP = process.env.SMOKE_APP;
+const OUT = path.resolve(process.argv[2] || 'out');
+if (!APP || !fs.existsSync(APP)) {
+  console.error(`SMOKE_APP must point at the installed AgentOS program (got: ${APP ?? 'nothing'})`);
+  process.exit(2);
+}
+fs.mkdirSync(OUT, { recursive: true });
+
+let failed = 0;
+const ok = (name, pass, extra = '') => { if (!pass) failed++; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${extra ? ' · ' + extra : ''}`); };
+/** Asks again until the answer is there (a page function that returns a promise must be awaited here, not in the page). */
+async function until(ask, ms, every = 500) {
+  const end = Date.now() + ms;
+  for (;;) {
+    try { const v = await ask(); if (v) return v; } catch { /* not ready yet */ }
+    if (Date.now() > end) return null;
+    await new Promise((r) => setTimeout(r, every));
+  }
+}
+
+// its own new data folder: never a real one, and nothing of this machine's Claude or Codex logins
+const DATA = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agentos-first-')));
+const env = Object.fromEntries(Object.entries({
+  ...process.env,
+  AGENTOS_DATA: DATA,
+  AGENTOS_NO_LOGIN_ITEM: '1',
+  AGENTOS_QUIET_WINDOWS: '1',
+  AGENTOS_ACCOUNTS_ROOT: path.join(DATA, 'claude-accounts'),
+  AGENTOS_CODEX_ACCOUNTS_ROOT: path.join(DATA, 'codex-accounts'),
+  CODEX_HOME: path.join(DATA, 'codex-home'),
+}).filter(([k]) => k !== 'ELECTRON_RUN_AS_NODE'));
+fs.mkdirSync(env.CODEX_HOME);
+
+console.log(`${os.type()} ${os.release()} · ${os.arch()} · ${path.basename(APP)}`);
+
+// 1 · the claude program inside the package starts on this system (it is a large program of its own)
+const resources = process.platform === 'darwin' ? path.resolve(path.dirname(APP), '..', 'Resources') : path.join(path.dirname(fs.realpathSync(APP)), 'resources');
+const scope = path.join(resources, 'app', 'node_modules', '@anthropic-ai');
+const claude = fs.existsSync(scope)
+  ? fs.readdirSync(scope).map((d) => path.join(scope, d, process.platform === 'win32' ? 'claude.exe' : 'claude')).filter((p) => fs.existsSync(p))
+  : [];
+if (!claude.length) ok('the claude program is inside the package', false, `nothing under ${scope}`);
+for (const exe of claude) {
+  const r = spawnSync(exe, ['--version'], { encoding: 'utf8', timeout: 60_000 });
+  const said = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n')[0];
+  // a package for Linux carries two (for glibc and for musl systems): the one that is not this system's may not start
+  const other = claude.length > 1 && r.status !== 0;
+  if (other) console.log(`     ${path.basename(path.dirname(exe))}: not this system's (${said.slice(0, 80) || r.error?.code || 'did not start'})`);
+  else ok(`the claude program starts (${path.basename(path.dirname(exe))})`, r.status === 0, said.slice(0, 80));
+}
+if (claude.length > 1 && !claude.some((exe) => spawnSync(exe, ['--version'], { timeout: 60_000 }).status === 0)) ok('one of the claude programs starts on this system', false);
+
+// 2 · the app
+let app;
+let page;
+try {
+  app = await _electron.launch({ executablePath: APP, env, timeout: 120_000 });
+  page = await app.firstWindow({ timeout: 120_000 });
+  const shown = await until(() => page.$('.wall, .company, .welcome, .topbar'), 90_000);
+  ok('the window comes up', !!shown);
+
+  const answers = await until(() => page.evaluate(() => window.sb.call('state.get').then((r) => !!r?.ok)), 90_000);
+  ok('the background service answers', !!answers);
+
+  if (answers) {
+    const s = await page.evaluate(() => window.sb.call('state.get').then((r) => ({ auth: r.result.settings.claudeAuth, mode: r.result.settings.defaultPermissionMode, accounts: r.result.accounts.length })));
+    console.log(`     claude runs on: ${s.auth} · new agents start in: ${s.mode} · accounts: ${s.accounts}`);
+    const version = await page.evaluate(() => window.sb.call('auth.status').then((r) => r.result).catch(() => null));
+    if (version) console.log(`     version ${version.version} · ${version.channel} build`);
+  }
+
+  // the start screen of an app with no agents yet: the public build asks for a Claude key, a personal build offers
+  // the sign-in or (already signed in) the first agent. An empty box is the moment before the app knows which.
+  const first = await until(() => page.evaluate(() => {
+    const box = document.querySelector('.empty-wall');
+    const words = box?.textContent?.replace(/\s+/g, ' ').trim();
+    return words ? { h1: box.querySelector('h1')?.textContent?.trim() ?? '', words: words.slice(0, 70), key: !!box.querySelector('input') } : null;
+  }), 30_000);
+  ok('the start screen shows', !!first, first ? `“${first.h1 || first.words}”` : 'no start screen after 30 s');
+  if (process.env.EXPECT_KEY_SCREEN === '1') ok('it asks for a Claude key (the public build)', !!first && first.h1 === 'Connect Claude' && first.key);
+
+  await page.screenshot({ path: path.join(OUT, `first-start-${process.platform}.png`) }).catch(() => {});
+  await page.evaluate(() => window.sb.call('service.stop')).catch(() => {});
+} catch (e) {
+  ok('the app starts', false, String(e?.message ?? e).split('\n')[0].slice(0, 300));
+  if (page) await page.screenshot({ path: path.join(OUT, `first-start-failed-${process.platform}.png`) }).catch(() => {});
+} finally {
+  if (app) await app.close().catch(() => {});
+}
+
+console.log(`\n${failed ? 'FAILED' : 'STARTS'} on ${os.type()} · ${failed} failed`);
+process.exit(failed ? 1 : 0);
