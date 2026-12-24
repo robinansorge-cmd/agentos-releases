@@ -14,8 +14,12 @@ on:
         description: 'Release to test, e.g. v0.16.53 (empty = the latest)'
         required: false
         default: ''
+      expect_signin_screen:
+        description: 'Require the Claude browser sign-in first screen'
+        type: boolean
+        default: false
       expect_key_screen:
-        description: 'Require the public build’s first screen (paste your Claude key)'
+        description: 'Require the legacy API-key first screen (older releases)'
         type: boolean
         default: false
 
@@ -25,6 +29,7 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  EXPECT_SIGNIN_SCREEN: ${{ (github.event_name == 'release' || inputs.expect_signin_screen) && '1' || '' }}
   EXPECT_KEY_SCREEN: ${{ inputs.expect_key_screen && '1' || '' }}
 
 jobs:

@@ -4,7 +4,7 @@
 // and does the claude program inside start on this system. No model is called and nothing is signed in.
 //
 // Usage: SMOKE_APP=<the installed AgentOS program> node first-start/smoke.mjs <folder for the screenshot>
-//          EXPECT_KEY_SCREEN=1   also require the public build's first screen (paste your Claude key)
+//          EXPECT_SIGNIN_SCREEN=1   also require the public build’s Claude sign-in screen
 import { _electron } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -82,15 +82,16 @@ try {
     if (version) console.log(`     version ${version.version} · ${version.channel} build`);
   }
 
-  // the start screen of an app with no agents yet: the public build asks for a Claude key, a personal build offers
-  // the sign-in or (already signed in) the first agent. An empty box is the moment before the app knows which.
+  // the start screen of an app with no agents yet: both builds offer Claude sign-in, or the first agent if signed in. An empty box is the moment before the app knows which.
   const first = await until(() => page.evaluate(() => {
     const box = document.querySelector('.empty-wall');
     const words = box?.textContent?.replace(/\s+/g, ' ').trim();
     return words ? { h1: box.querySelector('h1')?.textContent?.trim() ?? '', words: words.slice(0, 70), key: !!box.querySelector('input') } : null;
   }), 30_000);
   ok('the start screen shows', !!first, first ? `“${first.h1 || first.words}”` : 'no start screen after 30 s');
-  if (process.env.EXPECT_KEY_SCREEN === '1') ok('it asks for a Claude key (the public build)', !!first && first.h1 === 'Connect Claude' && first.key);
+  if (process.env.EXPECT_SIGNIN_SCREEN === '1') ok('it offers Claude sign-in', !!first && first.h1 === 'Sign in to Claude' && !first.key);
+  // Optional check for older published installers.
+  if (process.env.EXPECT_KEY_SCREEN === '1') ok('it asks for a Claude key (the legacy build)', !!first && first.h1 === 'Connect Claude' && first.key);
 
   await page.screenshot({ path: path.join(OUT, `first-start-${process.platform}.png`) }).catch(() => {});
   await page.evaluate(() => window.sb.call('service.stop')).catch(() => {});
