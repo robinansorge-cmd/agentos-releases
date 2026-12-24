@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Get AgentOS</title>
 <meta name="description" content="Download AgentOS for Mac, Windows and Linux: your Claude and ChatGPT agents side by side, on your own computer.">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png?v=ring-o">
+<meta property="og:title" content="Get AgentOS">
+<meta property="og:description" content="Your Claude and ChatGPT agents, side by side. Download AgentOS for your Mac or PC.">
+<meta property="og:image" content="https://robinansorge-cmd.github.io/agentos-releases/icon.png?v=ring-o">
 <style>
 /* One download page: the right file for this computer first, every other below, three steps to start. */
 :root {
@@ -25,7 +28,8 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: v
 .wrap { max-width: 720px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
-.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.brand img { width: 48px; height: 48px; border-radius: 12px; }
+.brand-version { color: var(--muted); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .lang { display: inline-flex; gap: 2px; padding: 2px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); }
 .lang button { border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -82,7 +86,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><img src="icon.png" alt=""><span>AgentOS</span></div>
+    <div class="brand"><img src="icon.png?v=ring-o" alt="" width="48" height="48"><div><span>AgentOS</span><div class="brand-version" id="top-version">Version 0.16.64</div></div></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="de" aria-pressed="false">DE</button>
@@ -100,7 +104,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
           <span id="main-label">Download AgentOS</span>
         </a>
-        <div class="meta" id="main-meta">Version 0.15.0</div>
+        <div class="meta" id="main-meta">Version 0.16.64</div>
         <div class="alt" id="alt" hidden></div>
       </div>
       <p class="notice" id="phone" hidden data-t="phone">AgentOS runs on a computer. Open this page on your Mac or PC to download it.</p>
@@ -119,7 +123,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
     <section class="card" aria-labelledby="need-h">
       <h2 id="need-h" data-t="needH">What you need</h2>
       <div class="need">
-        <p data-t="needKey" data-html>A <b>Claude key</b> from Anthropic: get one at <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. It is paid per use and stays on your computer.</p>
+        <p data-t="needKey" data-html>A <b>Claude account</b>: sign in or create your account on Claude’s own page from AgentOS. Use your personal account or a company seat. An Anthropic API key is optional and paid per use.</p>
         <p data-t="needGpt" data-html>For ChatGPT agents (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, signed in with your ChatGPT account.</p>
         <p data-t="needWarn" data-html><b>Why does Windows warn me?</b> AgentOS for Windows is not signed by Microsoft yet. The warning comes once; after that AgentOS opens like any app. On a Mac, AgentOS is checked by Apple.</p>
       </div>
@@ -135,20 +139,22 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 const REPO = 'robinansorge-cmd/agentos-releases';
 const BASE = `https://github.com/${REPO}/releases/latest/download/`;
 const FILES = {
-  'mac-arm': { name: 'AgentOS-0.15.0-mac-arm64.dmg', size: 297351234, match: /mac-arm64\.dmg$/ },
-  'mac-intel': { name: 'AgentOS-0.15.0-mac-x64.dmg', size: 309020660, match: /mac-x64\.dmg$/ },
-  win: { name: 'AgentOS-0.15.0-win-x64-setup.exe', size: 266662424, match: /win-x64-setup\.exe$/ },
-  appimage: { name: 'AgentOS-0.15.0-linux-x86_64.AppImage', size: 489304872, match: /linux-x86_64\.AppImage$/ },
-  deb: { name: 'AgentOS-0.15.0-linux-amd64.deb', size: 394135280, match: /linux-amd64\.deb$/ },
+  'mac-arm': { name: 'AgentOS-0.16.64-mac-arm64.dmg', size: 298246522, match: /mac-arm64\.dmg$/ },
+  'mac-intel': { name: 'AgentOS-0.16.64-mac-x64.dmg', size: 312143125, match: /mac-x64\.dmg$/ },
+  win: { name: 'AgentOS-0.16.64-win-x64-setup.exe', size: 267698176, match: /win-x64-setup\.exe$/ },
 };
-let version = '0.15.0';
+const FILE_MATCHES = {
+  'mac-arm': /mac-arm64\.dmg$/, 'mac-intel': /mac-x64\.dmg$/, win: /win-x64-setup\.exe$/,
+  appimage: /linux-x86_64\.AppImage$/, deb: /linux-amd64\.deb$/,
+};
+let version = '0.16.64';
 
 const T = {
   en: {
     title: 'Your AI agents, side by side', sub: 'Claude and ChatGPT agents working for you, on your own computer.',
     phone: 'AgentOS runs on a computer. Open this page on your Mac or PC to download it.',
     stepsH: 'Start in three steps', allH: 'Every download', needH: 'What you need',
-    needKey: 'A <b>Claude key</b> from Anthropic: get one at <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. It is paid per use and stays on your computer.',
+    needKey: 'A <b>Claude account</b>: sign in or create your account on Claude’s own page from AgentOS. Use your personal account or a company seat. An Anthropic API key is optional and paid per use.',
     needGpt: 'For ChatGPT agents (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, signed in with your ChatGPT account.',
     needWarn: '<b>Why does Windows warn me?</b> AgentOS for Windows is not signed by Microsoft yet. The warning comes once; after that AgentOS opens like any app. On a Mac, AgentOS is checked by Apple.',
     dl: { 'mac-arm': 'Download for Mac', 'mac-intel': 'Download for Mac (Intel)', win: 'Download for Windows', appimage: 'Download for Linux', deb: 'Download for Linux', none: 'Choose your download' },
@@ -160,16 +166,16 @@ const T = {
     altDeb: 'Another distribution? <a href="#" data-pick="appimage">Download the AppImage</a>',
     newTag: 'new', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
-      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac asks once whether to open an app from the internet: click <b>Open</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
-      win: ['<b>Open the downloaded setup file.</b> It installs AgentOS for you, no admin needed.', 'Windows warns once (“Windows protected your PC”): click <b>More info</b>, then <b>Run anyway</b>.', '<b>Paste your Claude key</b> and start your first agent.'],
-      linux: ['<b>.deb</b> (Ubuntu, Debian): double-click it, or run <code>sudo apt install ./AgentOS-*.deb</code>.', '<b>AppImage</b> (other distributions): right-click → Properties → allow it to run as a program (or <code>chmod +x AgentOS-*.AppImage</code>), then double-click. If it does not start, install <code>libfuse2</code>.', '<b>Paste your Claude key</b> and start your first agent.'],
+      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac asks once whether to open an app from the internet: click <b>Open</b>.', '<b>Sign in to Claude</b> with your personal account or company seat, then start your first agent.'],
+      win: ['<b>Open the downloaded setup file.</b> It installs AgentOS for you, no admin needed.', 'Windows warns once (“Windows protected your PC”): click <b>More info</b>, then <b>Run anyway</b>.', '<b>Sign in to Claude</b> with your personal account or company seat, then start your first agent.'],
+      linux: ['<b>.deb</b> (Ubuntu, Debian): double-click it, or run <code>sudo apt install ./AgentOS-*.deb</code>.', '<b>AppImage</b> (other distributions): right-click → Properties → allow it to run as a program (or <code>chmod +x AgentOS-*.AppImage</code>), then double-click. If it does not start, install <code>libfuse2</code>.', '<b>Sign in to Claude</b> with your personal account or company seat, then start your first agent.'],
     },
   },
   de: {
     title: 'Deine KI-Agenten, nebeneinander', sub: 'Claude- und ChatGPT-Agenten, die für dich arbeiten, auf deinem eigenen Computer.',
     phone: 'AgentOS läuft auf einem Computer. Öffne diese Seite auf deinem Mac oder PC, um es herunterzuladen.',
     stepsH: 'In drei Schritten starten', allH: 'Alle Downloads', needH: 'Was du brauchst',
-    needKey: 'Einen <b>Claude-Schlüssel</b> von Anthropic: du bekommst ihn auf <a href="https://console.anthropic.com/settings/keys" rel="noopener">console.anthropic.com</a>. Du zahlst nach Nutzung, und er bleibt auf deinem Computer.',
+    needKey: 'Ein <b>Claude-Konto</b>: Melde dich aus AgentOS auf Claudes eigener Seite an oder erstelle dort ein Konto. Nutze dein persönliches Konto oder deinen Firmenzugang. Ein Anthropic-API-Schlüssel ist optional und wird nach Nutzung abgerechnet.',
     needGpt: 'Für ChatGPT-Agenten (optional): <a href="https://developers.openai.com/codex" rel="noopener">Codex</a>, angemeldet mit deinem ChatGPT-Konto.',
     needWarn: '<b>Warum warnt Windows?</b> AgentOS für Windows ist noch nicht von Microsoft signiert. Die Warnung kommt einmal, danach öffnet sich AgentOS wie jede App. Auf dem Mac ist AgentOS von Apple geprüft.',
     dl: { 'mac-arm': 'Für Mac herunterladen', 'mac-intel': 'Für Mac (Intel) herunterladen', win: 'Für Windows herunterladen', appimage: 'Für Linux herunterladen', deb: 'Für Linux herunterladen', none: 'Wähle deinen Download' },
@@ -181,9 +187,9 @@ const T = {
     altDeb: 'Andere Distribution? <a href="#" data-pick="appimage">Das AppImage herunterladen</a>',
     newTag: 'neu', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
-      mac: ['<b>Öffne die heruntergeladene Datei</b> und zieh AgentOS in „Programme“.', '<b>Öffne AgentOS.</b> Dein Mac fragt einmal, ob du eine App aus dem Internet öffnen willst: klick auf <b>Öffnen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
-      win: ['<b>Öffne die heruntergeladene Setup-Datei.</b> Sie installiert AgentOS für dich, ohne Admin-Rechte.', 'Windows warnt einmal („Der Computer wurde durch Windows geschützt“): klick auf <b>Weitere Informationen</b>, dann auf <b>Trotzdem ausführen</b>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
-      linux: ['<b>.deb</b> (Ubuntu, Debian): doppelklicken, oder <code>sudo apt install ./AgentOS-*.deb</code> ausführen.', '<b>AppImage</b> (andere Distributionen): Rechtsklick → Eigenschaften → als Programm ausführen erlauben (oder <code>chmod +x AgentOS-*.AppImage</code>), dann doppelklicken. Startet sie nicht, installiere <code>libfuse2</code>.', '<b>Füg deinen Claude-Schlüssel ein</b> und starte deinen ersten Agenten.'],
+      mac: ['<b>Öffne die heruntergeladene Datei</b> und zieh AgentOS in „Programme“.', '<b>Öffne AgentOS.</b> Dein Mac fragt einmal, ob du eine App aus dem Internet öffnen willst: klick auf <b>Öffnen</b>.', '<b>Melde dich bei Claude an</b>, mit deinem persönlichen Konto oder Firmenzugang, und starte deinen ersten Agenten.'],
+      win: ['<b>Öffne die heruntergeladene Setup-Datei.</b> Sie installiert AgentOS für dich, ohne Admin-Rechte.', 'Windows warnt einmal („Der Computer wurde durch Windows geschützt“): klick auf <b>Weitere Informationen</b>, dann auf <b>Trotzdem ausführen</b>.', '<b>Melde dich bei Claude an</b>, mit deinem persönlichen Konto oder Firmenzugang, und starte deinen ersten Agenten.'],
+      linux: ['<b>.deb</b> (Ubuntu, Debian): doppelklicken, oder <code>sudo apt install ./AgentOS-*.deb</code> ausführen.', '<b>AppImage</b> (andere Distributionen): Rechtsklick → Eigenschaften → als Programm ausführen erlauben (oder <code>chmod +x AgentOS-*.AppImage</code>), dann doppelklicken. Startet sie nicht, installiere <code>libfuse2</code>.', '<b>Melde dich bei Claude an</b>, mit deinem persönlichen Konto oder Firmenzugang, und starte deinen ersten Agenten.'],
     },
   },
 };
@@ -224,6 +230,7 @@ async function detect() {
 function render() {
   const t = T[lang];
   document.documentElement.lang = lang;
+  document.getElementById('top-version').textContent = `Version ${version}`;
   for (const el of document.querySelectorAll('[data-t]')) {
     const v = t[el.dataset.t];
     if (typeof v !== 'string') continue;
@@ -248,13 +255,13 @@ function render() {
     document.getElementById('main-meta').textContent = `Version ${version}`;
   }
   const alt = document.getElementById('alt');
-  const altHtml = key === 'mac-arm' ? t.altIntel : key === 'mac-intel' ? t.altArm : key === 'appimage' ? t.altLinux : key === 'deb' ? t.altDeb : '';
+  const altHtml = key === 'mac-arm' && FILES['mac-intel'] ? t.altIntel : key === 'mac-intel' && FILES['mac-arm'] ? t.altArm : key === 'appimage' && FILES.deb ? t.altLinux : key === 'deb' && FILES.appimage ? t.altDeb : '';
   alt.hidden = !altHtml;
   alt.innerHTML = altHtml;
   // the steps for this computer (Mac, Windows or Linux); every step of every system on a phone or an unknown one
   const fam = key.startsWith('mac') ? 'mac' : key === 'win' ? 'win' : key === 'appimage' || key === 'deb' ? 'linux' : 'mac';
   document.getElementById('steps').innerHTML = t.steps[fam].map((s) => `<li>${s}</li>`).join('');
-  document.getElementById('list').innerHTML = ORDER.map((k) => `
+  document.getElementById('list').innerHTML = ORDER.filter((k) => FILES[k]).map((k) => `
     <li class="${k === key ? 'here' : ''}">
       <span class="os">${t.os[k]}${NEW.has(k) ? `<span class="new">${t.newTag}</span>` : ''}</span>
       <span class="what">${t.what[k]}</span>
@@ -275,7 +282,11 @@ async function latest() {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
     if (!r.ok) return;
     const rel = await r.json();
-    for (const a of rel.assets || []) for (const f of Object.values(FILES)) if (f.match.test(a.name)) { f.name = a.name; f.size = a.size; }
+    const files = {};
+    for (const a of rel.assets || []) for (const [key, match] of Object.entries(FILE_MATCHES)) if (match.test(a.name)) files[key] = { name: a.name, size: a.size };
+    if (!Object.keys(files).length) return;
+    for (const key of Object.keys(FILES)) delete FILES[key];
+    Object.assign(FILES, files);
     if (rel.tag_name) version = String(rel.tag_name).replace(/^v/, '');
     render();
   } catch { /* offline, or GitHub's limit: the files above */ }

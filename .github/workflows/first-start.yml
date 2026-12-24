@@ -34,6 +34,7 @@ env:
 
 jobs:
   windows:
+    if: github.event_name != 'release' || contains(join(github.event.release.assets.*.name, ','), '-win-x64-setup.exe')
     name: Windows 11 · the installer
     runs-on: windows-latest
     steps:
@@ -70,6 +71,7 @@ jobs:
           path: out
 
   linux-deb:
+    if: github.event_name != 'release' || contains(join(github.event.release.assets.*.name, ','), '-linux-amd64.deb')
     name: Ubuntu 24.04 · the .deb
     runs-on: ubuntu-24.04
     steps:
@@ -97,6 +99,7 @@ jobs:
           path: out
 
   linux-appimage:
+    if: github.event_name != 'release' || contains(join(github.event.release.assets.*.name, ','), '-linux-x86_64.AppImage')
     name: Ubuntu 24.04 · the AppImage
     runs-on: ubuntu-24.04
     steps:

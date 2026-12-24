@@ -8,6 +8,8 @@ AgentOS runs your Claude and ChatGPT agents side by side, each in its own pane, 
 - Windows 10 and 11 (64-bit)
 - Linux: AppImage, or .deb for Ubuntu and Debian (64-bit)
 
-The installers are in [Releases](https://github.com/robinansorge-cmd/agentos-releases/releases/latest). You need a Claude key from Anthropic ([console.anthropic.com](https://console.anthropic.com/settings/keys)). AgentOS is not signed by Apple or Microsoft yet: the first start warns once (the page says how to open it).
+The installers are in [Releases](https://github.com/robinansorge-cmd/agentos-releases/releases/latest). Sign in to Claude in your browser with your personal account or company seat. An Anthropic API key is optional. Mac downloads are Developer ID signed and notarized by Apple. The Windows installer remains unsigned, so Windows may show a warning at first start.
+
+Each release lists the platforms available for that version. Earlier Linux installers remain in [release history](https://github.com/robinansorge-cmd/agentos-releases/releases).
 
 © 2026 Ansorge Ventures LDA · ONE
