@@ -1,15 +1,19 @@
 // AgentOS, started the way a new person starts it: installed from the download, an empty data folder, nothing set up.
 // Runs on a real Windows or Linux machine (GitHub's, through .github/workflows/first-start.yml) and on a Mac.
-// It answers four things: does the window come up, does the background service answer, does the first screen show,
-// and does the claude program inside start on this system. No model is called and nothing is signed in.
+// It answers five things: does the window come up, does the background service answer, does the first screen show,
+// does the claude program inside start on this system, and does an added login share the folder of all conversations
+// (a link that Windows makes in its own way). No model is called and nothing is signed in.
 //
 // Usage: SMOKE_APP=<the installed AgentOS program> node first-start/smoke.mjs <folder for the screenshot>
 //          EXPECT_SIGNIN_SCREEN=1   also require the public build’s Claude sign-in screen
-import { _electron } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+
+// (in AgentOS's own source it starts without an icon in this Mac's Dock: tests/quiet.mjs; on GitHub's machines as it is)
+const quiet = new URL('../../tests/quiet.mjs', import.meta.url);
+const { _electron } = await import(fs.existsSync(quiet) ? quiet.href : 'playwright-core');
 
 const APP = process.env.SMOKE_APP;
 const OUT = path.resolve(process.argv[2] || 'out');
@@ -38,6 +42,7 @@ const env = Object.fromEntries(Object.entries({
   AGENTOS_DATA: DATA,
   AGENTOS_NO_LOGIN_ITEM: '1',
   AGENTOS_QUIET_WINDOWS: '1',
+  AGENTOS_CLAUDE_HOME: path.join(DATA, 'claude-home'),
   AGENTOS_ACCOUNTS_ROOT: path.join(DATA, 'claude-accounts'),
   AGENTOS_CODEX_ACCOUNTS_ROOT: path.join(DATA, 'codex-accounts'),
   CODEX_HOME: path.join(DATA, 'codex-home'),
@@ -66,9 +71,20 @@ if (claude.length > 1 && !claude.some((exe) => spawnSync(exe, ['--version'], { t
 // 2 · the app
 let app;
 let page;
-try {
+let version;
+const start = async () => {
   app = await _electron.launch({ executablePath: APP, env, timeout: 120_000 });
   page = await app.firstWindow({ timeout: 120_000 });
+};
+const stop = async () => {
+  await page.evaluate(() => window.sb.call('service.stop')).catch(() => {});
+  await app.close().catch(() => {});
+  app = null;
+  await new Promise((r) => setTimeout(r, 3000));
+};
+const since = (v, from) => { const n = (x) => String(x ?? '0').split('.').reduce((a, b) => a * 1000 + Number(b), 0); return n(v) >= n(from); };
+try {
+  await start();
   const shown = await until(() => page.$('.wall, .company, .welcome, .topbar'), 90_000);
   ok('the window comes up', !!shown);
 
@@ -78,7 +94,7 @@ try {
   if (answers) {
     const s = await page.evaluate(() => window.sb.call('state.get').then((r) => ({ auth: r.result.settings.claudeAuth, mode: r.result.settings.defaultPermissionMode, accounts: r.result.accounts.length })));
     console.log(`     claude runs on: ${s.auth} · new agents start in: ${s.mode} · accounts: ${s.accounts}`);
-    const version = await page.evaluate(() => window.sb.call('auth.status').then((r) => r.result).catch(() => null));
+    version = await page.evaluate(() => window.sb.call('auth.status').then((r) => r.result).catch(() => null));
     if (version) console.log(`     version ${version.version} · ${version.channel} build`);
   }
 
@@ -94,7 +110,27 @@ try {
   if (process.env.EXPECT_KEY_SCREEN === '1') ok('it asks for a Claude key (the legacy build)', !!first && first.h1 === 'Connect Claude' && first.key);
 
   await page.screenshot({ path: path.join(OUT, `first-start-${process.platform}.png`) }).catch(() => {});
-  await page.evaluate(() => window.sb.call('service.stop')).catch(() => {});
+
+  // 3 · (0.16.79) an added Claude login shares the folder of all conversations: by a link from its first moment on (Windows: a
+  // junction), and one that kept its conversations to itself (older versions, on a new computer) gives them there at the next start
+  if (answers && since(version?.version, '0.16.79')) {
+    const made = await page.evaluate(() => window.sb.call('accounts.create', { name: 'Second', kind: 'claude-login' }));
+    const own = made?.ok && made.result?.configDir ? path.join(made.result.configDir, 'projects') : null;
+    const all = path.join(env.AGENTOS_CLAUDE_HOME, 'projects');
+    const linked = () => { try { return fs.lstatSync(own).isSymbolicLink() && fs.realpathSync(own) === fs.realpathSync(all); } catch { return false; } };
+    ok('an added login shares the folder of all conversations', !!own && linked(), own ? '' : JSON.stringify(made)?.slice(0, 200));
+    if (own) {
+      await stop();
+      if (linked()) fs.unlinkSync(own);
+      fs.mkdirSync(path.join(own, 'demo'), { recursive: true });
+      fs.writeFileSync(path.join(own, 'demo', 'one.jsonl'), '{}\n');
+      await start();
+      await until(() => page.evaluate(() => window.sb.call('state.get').then((r) => !!r?.ok)), 90_000);
+      ok('a login that kept its conversations to itself gives them to the shared folder', !!(await until(() => linked() && fs.existsSync(path.join(all, 'demo', 'one.jsonl')), 20_000)),
+        `link ${linked()} · in the shared folder ${fs.existsSync(path.join(all, 'demo', 'one.jsonl'))}`);
+    }
+  }
+  await stop();
 } catch (e) {
   ok('the app starts', false, String(e?.message ?? e).split('\n')[0].slice(0, 300));
   if (page) await page.screenshot({ path: path.join(OUT, `first-start-failed-${process.platform}.png`) }).catch(() => {});
