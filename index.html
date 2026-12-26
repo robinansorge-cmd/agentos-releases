@@ -86,7 +86,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><img src="icon.png?v=ring-o" alt="" width="48" height="48"><div><span>AgentOS</span><div class="brand-version" id="top-version">Version 0.16.64</div></div></div>
+    <div class="brand"><img src="icon.png?v=ring-o" alt="" width="48" height="48"><div><span>AgentOS</span><div class="brand-version" id="top-version">Version 0.16.78</div></div></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="de" aria-pressed="false">DE</button>
@@ -104,7 +104,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
           <span id="main-label">Download AgentOS</span>
         </a>
-        <div class="meta" id="main-meta">Version 0.16.64</div>
+        <div class="meta" id="main-meta">Version 0.16.78</div>
         <div class="alt" id="alt" hidden></div>
       </div>
       <p class="notice" id="phone" hidden data-t="phone">AgentOS runs on a computer. Open this page on your Mac or PC to download it.</p>
@@ -139,15 +139,17 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 const REPO = 'robinansorge-cmd/agentos-releases';
 const BASE = `https://github.com/${REPO}/releases/latest/download/`;
 const FILES = {
-  'mac-arm': { name: 'AgentOS-0.16.64-mac-arm64.dmg', size: 298246522, match: /mac-arm64\.dmg$/ },
-  'mac-intel': { name: 'AgentOS-0.16.64-mac-x64.dmg', size: 312143125, match: /mac-x64\.dmg$/ },
-  win: { name: 'AgentOS-0.16.64-win-x64-setup.exe', size: 267698176, match: /win-x64-setup\.exe$/ },
+  'mac-arm': { name: 'AgentOS-0.16.78-mac-arm64.dmg', size: 284629175, match: /mac-arm64\.dmg$/ },
+  'mac-intel': { name: 'AgentOS-0.16.78-mac-x64.dmg', size: 291277287, match: /mac-x64\.dmg$/ },
+  win: { name: 'AgentOS-0.16.78-win-x64-setup.exe', size: 255404878, match: /win-x64-setup\.exe$/ },
+  appimage: { name: 'AgentOS-0.16.78-linux-x86_64.AppImage', size: 455488310, match: /linux-x86_64\.AppImage$/ },
+  deb: { name: 'AgentOS-0.16.78-linux-amd64.deb', size: 372441236, match: /linux-amd64\.deb$/ },
 };
 const FILE_MATCHES = {
   'mac-arm': /mac-arm64\.dmg$/, 'mac-intel': /mac-x64\.dmg$/, win: /win-x64-setup\.exe$/,
   appimage: /linux-x86_64\.AppImage$/, deb: /linux-amd64\.deb$/,
 };
-let version = '0.16.64';
+let version = '0.16.78';
 
 const T = {
   en: {
