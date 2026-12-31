@@ -1,8 +1,9 @@
-# AgentOS, started on a real Windows PC and a real Linux PC the way a new person starts it: the installer from this
-# repo's release, installed, opened with an empty data folder (first-start/smoke.mjs). GitHub's own machines run it;
-# no computer of ours is needed. It lives in the public releases repo (robinansorge-cmd/agentos-releases) and runs
-# when a release is published, or by hand for any release (Actions → First start → Run workflow).
-# Added 20.12.2026 on Robin's word; first run on v0.16.56.
+# AgentOS, started on real Windows, Linux and Mac machines the way a new person starts it: the installer from this
+# repo's release, installed, opened with an empty data folder (first-start/smoke.mjs). And updated the way everybody
+# else gets it: the version people have now is installed, finds this one by itself, "Restart to update" is pressed
+# (first-start/update.mjs). GitHub's own machines run it; no computer of ours is needed. It lives in the public
+# releases repo (robinansorge-cmd/agentos-releases) and runs when a release is published, a hidden one (pre-release)
+# too, or by hand for any release (Actions → First start → Run workflow). A release goes to everybody only after it.
 name: First start
 
 on:
@@ -12,6 +13,10 @@ on:
     inputs:
       tag:
         description: 'Release to test, e.g. v0.16.53 (empty = the latest)'
+        required: false
+        default: ''
+      from:
+        description: 'Update test: the older release to start from (empty = the latest public one)'
         required: false
         default: ''
       expect_signin_screen:
@@ -29,6 +34,7 @@ permissions:
 env:
   GH_TOKEN: ${{ github.token }}
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  FROM: ${{ inputs.from }}
   EXPECT_SIGNIN_SCREEN: ${{ (github.event_name == 'release' || inputs.expect_signin_screen) && '1' || '' }}
   EXPECT_KEY_SCREEN: ${{ inputs.expect_key_screen && '1' || '' }}
 
@@ -52,7 +58,18 @@ jobs:
           $sig = Get-AuthenticodeSignature (Get-ChildItem dl\*setup.exe | Select-Object -First 1).FullName
           "Status: $($sig.Status) · $($sig.StatusMessage)"
           if ($sig.SignerCertificate) { "Signed by: $($sig.SignerCertificate.Subject)" } else { "Not signed: Windows shows 'Windows protected your PC' on a download" }
-      - name: Install silently (as the Microsoft Store does)
+      - name: Install it by a double click (as a person does), it opens by itself
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dl\*setup.exe | Select-Object -First 1).FullName
+          Start-Process -FilePath $setup
+          $end = (Get-Date).AddMinutes(5)
+          do { Start-Sleep 2; $open = Get-Process AgentOS -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\Programs\*' } } until ($open -or (Get-Date) -gt $end)
+          if (!$open) { throw 'The installer ran, but AgentOS did not open by itself' }
+          "It opened by itself: $($open[0].Path)"
+          Start-Sleep 12
+          Get-Process AgentOS -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Once more over it, silently (as the Microsoft Store does)
         shell: pwsh
         run: |
           $setup = (Get-ChildItem dl\*setup.exe | Select-Object -First 1).FullName
@@ -110,10 +127,11 @@ jobs:
       - run: npm install --no-save playwright-core@1.65.1
       - name: Download the AppImage of that release
         run: gh release download $TAG --repo "$GITHUB_REPOSITORY" --pattern '*.AppImage' --dir dl
-      - name: Make it runnable (what the download page tells people on Ubuntu 24.04)
+      - name: Make it runnable (as the download page says)
         run: |
+          # (no libfuse2 since 0.16.133: the image brings its own. Until 0.16.79 it needed libfuse2t64 here)
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libfuse2t64
+          sudo apt-get install -y -qq xvfb
           chmod +x dl/*.AppImage
           # the program files sit inside the image: unpack once so the test can also start the claude program in it
           (cd dl && ./*.AppImage --appimage-extract >/dev/null)
@@ -121,13 +139,129 @@ jobs:
           ls dl/squashfs-root | head -20
       - name: The image itself starts (the way a double-click starts it)
         run: |
-          timeout 25 xvfb-run -a ./dl/*.AppImage > appimage.log 2>&1 || true
+          code=0; timeout 25 xvfb-run -a ./dl/*.AppImage > appimage.log 2>&1 || code=$?
           head -30 appimage.log
-          if grep -qiE 'dlopen\(\): error loading libfuse|sandbox.*not configured correctly|FATAL' appimage.log; then echo "The AppImage did not start cleanly"; exit 1; fi
+          # 124: after 25 seconds it was still open, as a window is
+          if [ $code != 124 ] || grep -qiE 'dlopen\(\): error loading libfuse|sandbox.*not configured correctly|FATAL' appimage.log; then echo "The AppImage did not start cleanly (it ended with $code)"; exit 1; fi
       - name: First start
         run: xvfb-run -a node first-start/smoke.mjs out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: first-start-linux-appimage
+          path: out
+
+  mac:
+    name: ${{ matrix.name }}
+    if: github.event_name != 'release' || contains(join(github.event.release.assets.*.name, ','), '-mac-arm64.dmg')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'Mac · Apple chip', os: macos-26, arch: arm64 }
+          - { name: 'Mac · Intel', os: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core@1.65.1
+      - name: Download the disk image of that release
+        run: gh release download $TAG --repo "$GITHUB_REPOSITORY" --pattern '*mac-${{ matrix.arch }}.dmg' --dir dl
+      - name: Into Applications (as a person drags it), marked as downloaded from the internet
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint /tmp/agentos-dmg dl/*.dmg
+          ditto /tmp/agentos-dmg/AgentOS.app /Applications/AgentOS.app
+          hdiutil detach /tmp/agentos-dmg -quiet
+          xattr -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;$(uuidgen)" /Applications/AgentOS.app
+          echo "SMOKE_APP=/Applications/AgentOS.app/Contents/MacOS/AgentOS" >> "$GITHUB_ENV"
+      - name: What macOS says about it
+        run: |
+          spctl -a -vv -t exec /Applications/AgentOS.app
+          xcrun stapler validate /Applications/AgentOS.app
+          # (the question "downloaded from the internet, open it?" is a click on the screen: answered here)
+          xattr -dr com.apple.quarantine /Applications/AgentOS.app
+      - name: First start
+        run: node first-start/smoke.mjs out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-start-mac-${{ matrix.arch }}
+          path: out
+
+  update:
+    name: Update · ${{ matrix.name }}
+    # with a release of our own hand every file is there; one without the update lists (a test build) updates nobody
+    if: github.event_name != 'release' || contains(join(github.event.release.assets.*.name, ','), 'latest-mac.yml')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'Mac · Apple chip', os: macos-26, kind: mac, old: '*mac-arm64.dmg', new: '*mac-arm64.zip', feed: latest-mac.yml }
+          - { name: 'Mac · Intel', os: macos-15-intel, kind: mac, old: '*mac-x64.dmg', new: '*mac-x64.zip', feed: latest-mac.yml }
+          - { name: 'Windows', os: windows-latest, kind: windows, old: '*win-x64-setup.exe', new: '*win-x64-setup.exe', feed: latest.yml }
+          - { name: 'Linux · the .deb', os: ubuntu-24.04, kind: deb, old: '*amd64.deb', new: '*amd64.deb', feed: latest-linux.yml }
+          - { name: 'Linux · the AppImage', os: ubuntu-24.04, kind: appimage, old: '*.AppImage', new: '*.AppImage', feed: latest-linux.yml }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright-core@1.65.1
+      - name: The version people have now, and the files of the new one
+        run: |
+          # "the latest" is the public one: a pre-release is never it
+          FROM=${FROM:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}
+          TAG=${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}
+          if [ "$FROM" = "$TAG" ]; then
+            # tested once more after it went public: from the public one before it
+            FROM=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 60 --json tagName,isPrerelease,isDraft --jq "[.[] | select(.isPrerelease or .isDraft | not) | .tagName | select(. != \"$TAG\")][0]")
+          fi
+          echo "from $FROM to $TAG"
+          gh release download "$FROM" --repo "$GITHUB_REPOSITORY" --pattern '${{ matrix.old }}' --dir dl-old
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '${{ matrix.new }}' --pattern '${{ matrix.feed }}' --dir dl-new
+          ls -la dl-old dl-new
+      - name: Install the older one · Mac
+        if: matrix.kind == 'mac'
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint /tmp/agentos-dmg dl-old/*.dmg
+          ditto /tmp/agentos-dmg/AgentOS.app /Applications/AgentOS.app
+          hdiutil detach /tmp/agentos-dmg -quiet
+          echo "OLD_APP=/Applications/AgentOS.app/Contents/MacOS/AgentOS" >> "$GITHUB_ENV"
+      - name: Install the older one · Windows
+        if: matrix.kind == 'windows'
+        shell: pwsh
+        run: |
+          Start-Process -FilePath (Get-ChildItem dl-old\*setup.exe | Select-Object -First 1).FullName -ArgumentList '/S' -Wait
+          "OLD_APP=$(Join-Path $env:LOCALAPPDATA 'Programs\AgentOS\AgentOS.exe')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install the older one · .deb
+        if: matrix.kind == 'deb'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb polkitd pkexec ./dl-old/*.deb
+          # a person types the password into the box the system shows; there is nobody here to do it
+          echo 'polkit.addRule(function (action, subject) { return polkit.Result.YES; });' | sudo tee /etc/polkit-1/rules.d/00-yes.rules >/dev/null
+          sudo systemctl restart polkit
+          echo "OLD_APP=$(dpkg -L agentos | grep -E '^/opt/[^/]+/(agentos|AgentOS)$' | head -1)" >> "$GITHUB_ENV"
+      - name: Install the older one · AppImage
+        if: matrix.kind == 'appimage'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libfuse2t64
+          # Ubuntu 24.04 lets a program without an installed profile open no sandbox of its own (the download page says so for the AppImage)
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          mkdir -p app && mv dl-old/*.AppImage app/ && chmod +x app/*.AppImage
+          echo "OLD_APP=$(ls "$PWD"/app/*.AppImage | head -1)" >> "$GITHUB_ENV"
+      - name: It finds the new one, "Restart to update", the new one opens with the same agents
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then export NEW_FILES=dl-new; xvfb-run -a node first-start/update.mjs out; else NEW_FILES=dl-new node first-start/update.mjs out; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-${{ matrix.kind }}-${{ matrix.os }}
           path: out
