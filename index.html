@@ -86,7 +86,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><img src="icon.png?v=ring-o" alt="" width="48" height="48"><div><span>AgentOS</span><div class="brand-version" id="top-version">Version 0.16.79</div></div></div>
+    <div class="brand"><img src="icon.png?v=ring-o" alt="" width="48" height="48"><div><span>AgentOS</span><div class="brand-version" id="top-version">Version 0.16.133</div></div></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="de" aria-pressed="false">DE</button>
@@ -104,7 +104,7 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
           <span id="main-label">Download AgentOS</span>
         </a>
-        <div class="meta" id="main-meta">Version 0.16.79</div>
+        <div class="meta" id="main-meta">Version 0.16.133</div>
         <div class="alt" id="alt" hidden></div>
       </div>
       <p class="notice" id="phone" hidden data-t="phone">AgentOS runs on a computer. Open this page on your Mac or PC to download it.</p>
@@ -139,17 +139,17 @@ code { font-family: var(--mono); font-size: 12.5px; background: color-mix(in srg
 const REPO = 'robinansorge-cmd/agentos-releases';
 const BASE = `https://github.com/${REPO}/releases/latest/download/`;
 const FILES = {
-  'mac-arm': { name: 'AgentOS-0.16.79-mac-arm64.dmg', size: 284620961, match: /mac-arm64\.dmg$/ },
-  'mac-intel': { name: 'AgentOS-0.16.79-mac-x64.dmg', size: 291288774, match: /mac-x64\.dmg$/ },
-  win: { name: 'AgentOS-0.16.79-win-x64-setup.exe', size: 255405887, match: /win-x64-setup\.exe$/ },
-  appimage: { name: 'AgentOS-0.16.79-linux-x86_64.AppImage', size: 455492384, match: /linux-x86_64\.AppImage$/ },
-  deb: { name: 'AgentOS-0.16.79-linux-amd64.deb', size: 372444628, match: /linux-amd64\.deb$/ },
+  'mac-arm': { name: 'AgentOS-0.16.133-mac-arm64.dmg', size: 283444551, match: /mac-arm64\.dmg$/ },
+  'mac-intel': { name: 'AgentOS-0.16.133-mac-x64.dmg', size: 291482592, match: /mac-x64\.dmg$/ },
+  win: { name: 'AgentOS-0.16.133-win-x64-setup.exe', size: 255962281, match: /win-x64-setup\.exe$/ },
+  appimage: { name: 'AgentOS-0.16.133-linux-x86_64.AppImage', size: 420333746, match: /linux-x86_64\.AppImage$/ },
+  deb: { name: 'AgentOS-0.16.133-linux-amd64.deb', size: 373181192, match: /linux-amd64\.deb$/ },
 };
 const FILE_MATCHES = {
   'mac-arm': /mac-arm64\.dmg$/, 'mac-intel': /mac-x64\.dmg$/, win: /win-x64-setup\.exe$/,
   appimage: /linux-x86_64\.AppImage$/, deb: /linux-amd64\.deb$/,
 };
-let version = '0.16.79';
+let version = '0.16.133';
 
 const T = {
   en: {
@@ -168,9 +168,9 @@ const T = {
     altDeb: 'Another distribution? <a href="#" data-pick="appimage">Download the AppImage</a>',
     newTag: 'new', version: (v, mb) => `Version ${v} · ${mb} MB`,
     steps: {
-      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac asks once whether to open an app from the internet: click <b>Open</b>.', '<b>Sign in to Claude</b> with your personal account or company seat, then start your first agent.'],
-      win: ['<b>Open the downloaded setup file.</b> It installs AgentOS for you, no admin needed.', 'Windows warns once (“Windows protected your PC”): click <b>More info</b>, then <b>Run anyway</b>.', '<b>Sign in to Claude</b> with your personal account or company seat, then start your first agent.'],
-      linux: ['<b>.deb</b> (Ubuntu, Debian): double-click it, or run <code>sudo apt install ./AgentOS-*.deb</code>.', '<b>AppImage</b> (other distributions): right-click → Properties → allow it to run as a program (or <code>chmod +x AgentOS-*.AppImage</code>), then double-click. If it does not start, install <code>libfuse2</code>.', '<b>Sign in to Claude</b> with your personal account or company seat, then start your first agent.'],
+      mac: ['<b>Open the downloaded file</b> and drag AgentOS into Applications.', '<b>Open AgentOS.</b> Your Mac asks once whether to open an app from the internet: click <b>Open</b>.', '<b>Connect Claude</b> with your personal account or company seat. Your first agent opens by itself.'],
+      win: ['<b>Open the downloaded setup file.</b> It installs AgentOS for you, no admin needed.', 'Windows warns once (“Windows protected your PC”): click <b>More info</b>, then <b>Run anyway</b>.', '<b>Connect Claude</b> with your personal account or company seat. Your first agent opens by itself.'],
+      linux: ['<b>.deb</b> (Ubuntu, Debian): double-click it, or run <code>sudo apt install ./AgentOS-*.deb</code>.', '<b>AppImage</b> (other distributions): right-click → Properties → allow it to run as a program (or <code>chmod +x AgentOS-*.AppImage</code>), then double-click. If it does not start, install <code>libfuse2</code>.', '<b>Connect Claude</b> with your personal account or company seat. Your first agent opens by itself.'],
     },
   },
   de: {
