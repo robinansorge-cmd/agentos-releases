@@ -105,7 +105,12 @@ try {
     return words ? { h1: box.querySelector('h1')?.textContent?.trim() ?? '', words: words.slice(0, 70), key: !!box.querySelector('input') } : null;
   }), 30_000);
   ok('the start screen shows', !!first, first ? `“${first.h1 || first.words}”` : 'no start screen after 30 s');
-  if (process.env.EXPECT_SIGNIN_SCREEN === '1') ok('it offers Claude sign-in', !!first && first.h1 === 'Sign in to Claude' && !first.key);
+  // (from 0.16.87 on one screen for both: "Connect Claude" and "Connect ChatGPT", once the app knows that nobody is signed in; before, its headline said "Sign in to Claude")
+  if (process.env.EXPECT_SIGNIN_SCREEN === '1') {
+    const offers = () => page.evaluate(() => [document.querySelector('.empty-wall h1')?.textContent?.trim() ?? '', ...[...document.querySelectorAll('.empty-wall .quick-action > span')].map((b) => b.firstChild?.textContent + (b.childNodes[1]?.nodeType === 3 ? b.childNodes[1].textContent : ''))]);
+    const signIn = !first?.key && (await until(async () => (await offers()).some((t) => t === 'Sign in to Claude' || t === 'Connect Claude'), 60_000));
+    ok('it offers Claude sign-in', !!signIn, signIn ? '' : `it offers: ${(await offers()).join(' | ')}`);
+  }
   // Optional check for older published installers.
   if (process.env.EXPECT_KEY_SCREEN === '1') ok('it asks for a Claude key (the legacy build)', !!first && first.h1 === 'Connect Claude' && first.key);
 
